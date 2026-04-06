@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UMOJA Courier Website</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background:#f4f6f9;
+}
+
+/* HEADER */
+header{
+  background:#0d6efd;
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
+  position:fixed;
+  top:0;
+  width:100%;
+  z-index:1000;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+.logo{
+  font-size:24px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 12px;
+  font-weight:600;
+  transition:0.3s;
+}
+
+nav a:hover{
+  opacity:0.8;
+}
+
+.btn{
+  background:white;
+  color:#0d6efd !important;
+  padding:8px 15px;
+  border-radius:5px;
+}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:white;
+  text-align:center;
+  padding:130px 20px 90px;
+  margin-top:70px;
+}
+
+.hero h1{
+  font-size:42px;
+  margin-bottom:10px;
+}
+
+.hero p{
+  font-size:18px;
+  max-width:700px;
+  margin:auto;
+  opacity:0.9;
+}
+
+/* CONTAINER */
+.container{
+  max-width:1100px;
+  margin:60px auto;
+  padding:20px;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  margin-bottom:30px;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+/* GRID */
+.grid{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.grid .card{
+  flex:1;
+  min-width:280px;
+}
+
+/* TITLES */
+h2{
+  color:#0d6efd;
+  margin-bottom:10px;
+}
+
+p, li{
+  color:#555;
+  line-height:1.7;
+}
+
+/* SERVICES */
+.services li{
+  margin:8px 0;
+  font-size:16px;
+}
+
+/* FOOTER */
+footer{
+  background:#0d6efd;
+  color:white;
+  text-align:center;
+  padding:20px;
+  margin-top:40px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">UMOJA 🚚</div>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="home.html">Booking</a>
+    <a href="shipment.html">Shipment</a>
+    <a href="tracking.html">Tracking</a>
+    <a href="signup.html" class="btn">Signup</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>About Umoja Courier Service</h1>
+  <p>
+    Fast, secure and reliable delivery solutions powered by modern technology.
+  </p>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <!-- ABOUT -->
+  <div class="card">
+    <h2>About Us</h2>
+    <p>
+      Umoja Courier Service is a modern logistics platform designed to simplify parcel delivery.
+      We provide a seamless experience that allows customers to book, track and manage shipments
+      efficiently from anywhere.
+    </p>
+  </div>
+
+  <!-- MISSION & VISION -->
+  <div class="grid">
+
+    <div class="card">
+      <h2>Our Mission</h2>
+      <p>
+        To deliver parcels quickly, safely and affordably while ensuring customer satisfaction
+        through reliable service and innovation.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Our Vision</h2>
+      <p>
+        To become a leading courier service provider by leveraging technology to create smart,
+        efficient and customer-focused logistics solutions.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- SERVICES -->
+  <div class="card">
+    <h2>Our Services</h2>
+    <ul class="services">
+      <li>📦 Parcel Delivery</li>
+      <li>🔍 Real-Time Tracking</li>
+      <li>🚪 Door-to-Door Delivery</li>
+      <li>⚡ Express Shipping</li>
+    </ul>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="card">
+    <h2>Contact Us</h2>
+    <p>
+      Umoja Courier Service <br>
+      EMBU, Kenya <br>
+      Email: chrisngatia93@gmail.com <br>
+      Phone: +254 790834781
+    </p>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 Umoja Courier Service | All Rights Reserved
+</footer>
+
+</body>
+</html>

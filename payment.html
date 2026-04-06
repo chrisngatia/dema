@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Payment</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #ff9966, #ff5e62);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 360px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.amount {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px 0;
+    color: #ff5e62;
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #ff5e62;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e14b50;
+}
+
+.message {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.error {
+    color: red;
+}
+
+/* Receipt */
+.receipt {
+    display: none;
+    text-align: left;
+    margin-top: 20px;
+    border-top: 1px solid #ddd;
+    padding-top: 15px;
+}
+
+.receipt h3 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.receipt p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Payment</h2>
+
+    <div id="amount" class="amount"></div>
+
+    <select id="method">
+        <option value="Cash">Cash</option>
+        <option value="Mpesa Send Money">Mpesa Send Money</option>
+        <option value="Mpesa Paybill">Mpesa Paybill</option>
+    </select>
+
+    <button onclick="pay()">Confirm Payment</button>
+
+    <div id="message" class="message"></div>
+
+    <!-- Receipt -->
+    <div id="receipt" class="receipt">
+        <h3>Payment Receipt</h3>
+        <p><strong>Receipt ID:</strong> <span id="r_id"></span></p>
+        <p><strong>Parcel ID:</strong> <span id="r_parcel"></span></p>
+        <p><strong>Amount:</strong> <span id="r_amount"></span></p>
+        <p><strong>Method:</strong> <span id="r_method"></span></p>
+        <p><strong>Date:</strong> <span id="r_date"></span></p>
+    </div>
+</div>
+
+<script>
+// Show amount
+const amount = localStorage.getItem("amount");
+document.getElementById("amount").innerText = "KES " + amount;
+
+function pay(){
+    const message = document.getElementById("message");
+
+    message.innerHTML = "Processing payment...";
+    message.className = "message";
+
+    fetch("http://localhost:5000/api/pay",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            parcel_id: localStorage.getItem("parcel_id"),
+            method: document.getElementById("method").value
+        })
+    })
+    .then(async res => {
+        const data = await res.json();
+
+        if(res.ok){
+            // Fill receipt
+            document.getElementById("r_id").innerText = data.receipt;
+            document.getElementById("r_parcel").innerText = localStorage.getItem("parcel_id");
+            document.getElementById("r_amount").innerText = "KES " + amount;
+            document.getElementById("r_method").innerText = document.getElementById("method").value;
+            document.getElementById("r_date").innerText = new Date().toLocaleString();
+
+            // Show receipt
+            document.getElementById("receipt").style.display = "block";
+
+            message.innerHTML = "Payment successful!";
+        } else {
+            message.innerHTML = data.message || "Payment failed";
+            message.className = "message error";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        message.innerHTML = "Server not reachable";
+        message.className = "message error";
+    });
+}
+</script>
+
+</body>
+</html>

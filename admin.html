@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #232526, #414345);
+    margin: 0;
+    padding: 20px;
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+h2 {
+    text-align: center;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.load-btn {
+    background: #00c6ff;
+    color: white;
+    display: block;
+    margin: 20px auto;
+}
+
+.load-btn:hover {
+    background: #009ec3;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    color: black;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.table th, .table td {
+    padding: 10px;
+    text-align: center;
+}
+
+.table th {
+    background: #333;
+    color: white;
+}
+
+.table tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    color: white;
+    font-size: 12px;
+}
+
+.pending { background: orange; }
+.paid { background: purple; }
+.picked { background: #17a2b8; }
+.transit { background: #007bff; }
+.delivered { background: green; }
+
+.form {
+    background: white;
+    color: black;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 30px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.update-btn {
+    background: #28a745;
+    color: white;
+    width: 100%;
+}
+
+.update-btn:hover {
+    background: #218838;
+}
+
+.message {
+    text-align: center;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Admin Panel</h2>
+
+    <button class="load-btn" onclick="load()">Load All Shipments</button>
+
+    <div id="message" class="message"></div>
+
+    <div id="data"></div>
+
+    <!-- Update Section -->
+    <div class="form">
+        <h3>Update Shipment Status</h3>
+
+        <input id="parcel" placeholder="Enter Parcel ID">
+
+        <select id="status">
+            <option>Pending</option>
+            <option>Paid</option>
+            <option>Picked Up</option>
+            <option>In Transit</option>
+            <option>Delivered</option>
+        </select>
+
+        <button class="update-btn" onclick="update()">Update Status</button>
+    </div>
+</div>
+
+<script>
+function getStatusClass(status){
+    status = status.toLowerCase();
+
+    if(status.includes("paid")) return "paid";
+    if(status.includes("picked")) return "picked";
+    if(status.includes("transit")) return "transit";
+    if(status.includes("deliver")) return "delivered";
+    return "pending";
+}
+
+function load(){
+    const dataDiv = document.getElementById("data");
+    const message = document.getElementById("message");
+
+    message.innerHTML = "Loading...";
+    dataDiv.innerHTML = "";
+
+    fetch("http://localhost:5000/api/admin")
+    .then(res => res.json())
+    .then(data => {
+
+        if(!data || data.length === 0){
+            message.innerHTML = "No shipments found";
+            return;
+        }
+
+        message.innerHTML = "";
+
+        let table = `
+        <table class="table">
+            <tr>
+                <th>Parcel ID</th>
+                <th>Pickup</th>
+                <th>Delivery</th>
+                <th>Weight</th>
+                <th>Status</th>
+            </tr>
+        `;
+
+        data.forEach(item => {
+            const statusClass = getStatusClass(item.status);
+
+            table += `
+            <tr>
+                <td>${item.parcel_id}</td>
+                <td>${item.pickupTown}</td>
+                <td>${item.deliveryTown}</td>
+                <td>${item.weight} kg</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${item.status}
+                    </span>
+                </td>
+            </tr>
+            `;
+        });
+
+        table += "</table>";
+        dataDiv.innerHTML = table;
+
+    })
+    .catch(err => {
+        console.error(err);
+        message.innerHTML = "Failed to load data";
+    });
+}
+
+function update(){
+    const message = document.getElementById("message");
+
+    const parcel = document.getElementById("parcel").value;
+    const status = document.getElementById("status").value;
+
+    if(!parcel){
+        message.innerHTML = "Enter Parcel ID";
+        return;
+    }
+
+    message.innerHTML = "Updating...";
+
+    fetch("http://localhost:5000/api/admin/update",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            parcel_id: parcel,
+            status: status
+        })
+    })
+    .then(res => res.text())
+    .then(msg => {
+        message.innerHTML = msg || "Updated successfully";
+        load(); // refresh table
+    })
+    .catch(err => {
+        console.error(err);
+        message.innerHTML = "Update failed";
+    });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 320px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.input-group {
+    position: relative;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+input:focus {
+    border-color: #667eea;
+}
+
+.toggle {
+    position: absolute;
+    right: 10px;
+    top: 14px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #666;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: #667eea;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #5a67d8;
+}
+
+.message {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.error {
+    color: red;
+}
+
+.link {
+    margin-top: 15px;
+    display: block;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Welcome Back</h2>
+
+    <input id="email" placeholder="Email">
+
+    <div class="input-group">
+        <input id="password" type="password" placeholder="Password">
+        <span class="toggle" onclick="togglePassword()">Show</span>
+    </div>
+
+    <button onclick="login()">Login</button>
+
+    <div id="message" class="message"></div>
+
+    <a href="signup.html" class="link">Don't have an account? Signup</a>
+</div>
+
+<script>
+function togglePassword(){
+    const password = document.getElementById("password");
+    const toggle = document.querySelector(".toggle");
+
+    if(password.type === "password"){
+        password.type = "text";
+        toggle.innerText = "Hide";
+    } else {
+        password.type = "password";
+        toggle.innerText = "Show";
+    }
+}
+
+function login(){
+    const message = document.getElementById("message");
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    if(!email || !password){
+        message.innerHTML = "Please fill all fields";
+        message.className = "message error";
+        return;
+    }
+
+    message.innerHTML = "Logging in...";
+    message.className = "message";
+
+    fetch("http://localhost:5000/api/auth/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({email,password})
+    })
+    .then(async res => {
+        const data = await res.json();
+
+        if(res.ok){
+            localStorage.setItem("token", data.token);
+
+            if(data.role === "admin"){
+                window.location = "admin.html";
+            } else {
+                window.location = "booking.html";
+            }
+        } else {
+            message.innerHTML = data.message || "Login failed";
+            message.className = "message error";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        message.innerHTML = "Server not reachable";
+        message.className = "message error";
+    });
+}
+</script>
+
+</body>
+</html>

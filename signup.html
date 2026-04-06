@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signup</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+}
+
+.card {
+    background: white;
+    padding: 30px;
+    width: 320px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #4facfe;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: #4facfe;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #00c6ff;
+}
+
+.message {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.success {
+    color: green;
+}
+
+.error {
+    color: red;
+}
+
+.link {
+    margin-top: 15px;
+    display: block;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Create Account</h2>
+
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+
+    <select id="role">
+        <option value="client">Client</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <button onclick="signup()">Signup</button>
+
+    <div id="message" class="message"></div>
+
+    <a href="login.html" class="link">Already have an account? Login</a>
+</div>
+
+<script>
+function signup(){
+    const message = document.getElementById("message");
+
+    // Get values
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+
+    // Simple validation
+    if(!name || !email || !password){
+        message.innerHTML = "Please fill all fields";
+        message.className = "message error";
+        return;
+    }
+
+    message.innerHTML = "Signing up...";
+    message.className = "message";
+
+    fetch("http://localhost:5000/api/auth/signup",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name,email,password,role})
+    })
+    .then(res => res.text())
+    .then(data => {
+        message.innerHTML = "Signup successful! Redirecting...";
+        message.className = "message success";
+
+        // Redirect after 2 seconds
+        setTimeout(()=>{
+            window.location.href = "login.html";
+        },2000);
+    })
+    .catch(err => {
+        message.innerHTML = "Signup failed. Try again.";
+        message.className = "message error";
+    });
+}
+</script>
+
+</body>
+</html>

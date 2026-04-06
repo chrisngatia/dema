@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Profile</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#eef2f7;
+    margin:0;
+}
+
+/* HEADER */
+.header{
+    width:100%;
+    background:#0d6efd;
+    padding:10px 30px;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    position:fixed;
+    top:0;
+    left:0;
+    box-shadow:0 2px 10px rgba(0,0,0,0.2);
+    z-index:1000;
+}
+
+nav{
+    display:flex;
+    align-items:center;
+}
+
+/* MAIN */
+.container{
+    width:400px;
+    margin:100px auto 50px auto; /* pushed down to avoid header overlap */
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px #ccc;
+}
+
+h2{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    padding:10px;
+    width:100%;
+    background:#2c3e50;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <nav>
+    <a href="profile.html" style="
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:50px;
+        height:50px;
+        border-radius:50%;
+        background:#007bff;
+        color:white;
+        font-size:20px;
+        text-decoration:none;
+        font-weight:bold;
+        box-shadow:0 2px 8px rgba(0,0,0,0.2);
+        margin-right:10px;
+    ">👤</a>
+
+    <a href="about.html" style="color:white; text-decoration:none; margin:0 15px; font-weight:bold;">About</a>
+    <a href="booking.html" style="color:white; text-decoration:none; margin:0 15px; font-weight:bold;">booking</a>
+    <a href="shipment.html" style="color:white; text-decoration:none; margin:0 15px; font-weight:bold;">Shipment</a>
+
+    <a href="login.html" style="
+      background:white;
+      color:#0d6efd;
+      padding:8px 15px;
+      border-radius:5px;
+      text-decoration:none;
+      font-weight:bold;
+      margin-left:15px;
+    ">Signin</a>
+  </nav>
+</div>
+
+<div class="container">
+
+<h2>My Profile</h2>
+
+<div id="info"></div>
+
+<hr>
+
+<h3>Edit Profile</h3>
+
+<input id="name" placeholder="New Name">
+<input id="password" placeholder="New Password (optional)">
+
+<button onclick="updateProfile()">Update</button>
+
+<hr>
+
+<h3>My Bookings</h3>
+<div id="bookings"></div>
+
+<button onclick="logout()">Logout</button>
+
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+
+// LOAD PROFILE
+function loadProfile(){
+fetch("http://localhost:5000/api/profile",{
+headers:{ "Authorization": token }
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("info").innerHTML=`
+<p><b>Name:</b> ${data.name}</p>
+<p><b>Email:</b> ${data.email}</p>
+<p><b>Role:</b> ${data.role}</p>
+`;
+});
+}
+
+// UPDATE PROFILE
+function updateProfile(){
+fetch("http://localhost:5000/api/profile/update",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization": token
+},
+body:JSON.stringify({
+name:name.value,
+password:password.value
+})
+})
+.then(res=>res.text())
+.then(msg=>{
+alert(msg);
+loadProfile();
+});
+}
+
+// LOAD BOOKINGS
+function loadBookings(){
+fetch("http://localhost:5000/api/shipment/1")
+.then(res=>res.json())
+.then(data=>{
+let html="";
+data.forEach(b=>{
+html += `
+<div style="border:1px solid #ccc; padding:10px; margin:5px;">
+Parcel: ${b.parcel_id}<br>
+From: ${b.pickupTown} → ${b.deliveryTown}<br>
+Status: ${b.status}<br>
+Payment: ${b.payment_status}
+</div>
+`;
+});
+document.getElementById("bookings").innerHTML=html;
+});
+}
+
+// LOGOUT
+function logout(){
+localStorage.clear();
+window.location="login.html";
+}
+
+// INIT
+loadProfile();
+loadBookings();
+</script>
+
+</body>
+</html>
